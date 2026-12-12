@@ -50,7 +50,7 @@ See the [platform package guide](https://github.com/gaokun3/packages/blob/main/p
 
 ## Images
 
-CI and local builds run `build.sh rootfs` and `build.sh image`. Add common software to [packages/common.txt](https://github.com/gaokun3/build/blob/main/packages/common.txt), distro-specific packages to `packages/<distro>/common.txt` and desktop packages to `packages/<distro>/<desktop>.txt`. The signed source resolves `gaokun3-userspace` and the distro's kernel tracking package. Check `*.packages.txt` for the versions actually installed.
+CI and local builds run `build.sh rootfs` and `build.sh image`. Keep each distribution's shared packages in `packages/<distro>/common.txt` and desktop-specific packages in `packages/<distro>/<desktop>.txt`. Group Gaokun3 packages under a comment and separate them from distribution packages with a blank line. To change all images, edit the four [distribution lists](https://github.com/gaokun3/build/tree/main/packages). The signed source resolves `gaokun3-userspace` and the distro's kernel tracking package. Check `*.packages.txt` for the versions actually installed.
 
 | [Manual build](https://github.com/gaokun3/build/actions/workflows/build-image.yml) | desktop = gnome or kde | desktop = all |
 | --- | --- | --- |

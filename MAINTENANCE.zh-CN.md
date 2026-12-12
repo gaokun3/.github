@@ -50,7 +50,7 @@
 
 ## 构建与验收镜像
 
-CI 和本地依次执行 `build.sh rootfs` 和 `build.sh image`。公共软件加到 [packages/common.txt](https://github.com/gaokun3/build/blob/main/packages/common.txt)，发行版专用包写入 `packages/<distro>/common.txt`，桌面专用包写入 `packages/<distro>/<desktop>.txt`。签名源提供 `gaokun3-userspace` 和对应的内核跟踪包。用 `*.packages.txt` 核实实际安装版本。
+CI 和本地依次执行 `build.sh rootfs` 和 `build.sh image`。各发行版用自己的 `packages/<distro>/common.txt` 管理两个桌面共用的软件，用 `packages/<distro>/<desktop>.txt` 管理桌面专用软件。项目包放在单独的注释下方，与发行版包之间空一行。面向全部镜像的调整要同步修改[四个发行版清单](https://github.com/gaokun3/build/tree/main/packages)。签名源提供 `gaokun3-userspace` 和对应的内核跟踪包。用 `*.packages.txt` 核实实际安装版本。
 
 | [手动构建](https://github.com/gaokun3/build/actions/workflows/build-image.yml) | desktop 选 gnome 或 kde | desktop 选 all |
 | --- | --- | --- |
