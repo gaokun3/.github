@@ -37,23 +37,25 @@ Installed systems and new images use the same signed repository. You can update 
 ```mermaid
 flowchart TD
     K["`linux
-Kernel and drivers`"] --> P["`packages
-Build native packages`"]
+Kernel · Drivers`"] --> P["`packages
+Native builds`"]
     F["`firmware
-Device firmware and DSP data`"] --> P
-    U["`libcamera · libfprint
-Userspace drivers`"] --> P
+Firmware · DSP`"] --> P
+    U["`libcamera
+Camera driver`"] --> P
+    H["`libfprint
+Fingerprint`"] --> P
     B["`Board support
-Sensors · Audio · UKI`"] --> P
+Audio/IIO/UKI`"] --> P
 
-    P --> R["`Package releases
-DEB · RPM · Arch`"]
+    P --> R["`Releases
+DEB/RPM/Arch`"]
     R --> S["`repo
-Signed package repository`"]
-    S --> O["`Online updates
-APT · DNF · Pacman`"]
+Signed indexes`"]
+    S --> O["`Installed OS
+Online updates`"]
     S --> I["`build
-Assemble system images`"]
+Image builder`"]
 
     I --> A["`Ubuntu
 APT · DEB`"]
@@ -62,14 +64,14 @@ APT · DEB`"]
     I --> E["`Fedora
 DNF · RPM`"]
     I --> L["`Arch Linux ARM
-Pacman · pkg.tar.zst`"]
-    A --> T["`Desktop environments
-GNOME · KDE Plasma`"]
+Pacman`"]
+    A --> T["`Desktops
+GNOME · KDE`"]
     D --> T
     E --> T
     L --> T
-    T --> V["`Image releases
-8 ARM64 images`"]
+    T --> V["`Image release
+8 ARM64 builds`"]
 ```
 
 The full package upgrade test uses one GNOME image per distribution. To build all eight images, select `all` for both `distro` and `desktop` in the [image workflow](https://github.com/gaokun3/build/actions/workflows/build-image.yml). Enable `publish_release` to publish them.

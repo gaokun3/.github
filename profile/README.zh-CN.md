@@ -40,18 +40,20 @@ flowchart TD
 内核与设备驱动`"] --> P["`packages
 构建原生软件包`"]
     F["`firmware
-设备固件与 DSP 数据`"] --> P
-    U["`libcamera · libfprint
-用户态驱动`"] --> P
+固件和 DSP`"] --> P
+    U["`libcamera
+相机驱动`"] --> P
+    H["`libfprint
+指纹识别`"] --> P
     B["`板级支持
-传感器 · 音频 · UKI`"] --> P
+音频/传感器/UKI`"] --> P
 
     P --> R["`软件包发布
-DEB · RPM · Arch`"]
+DEB/RPM/Arch`"]
     R --> S["`repo
 签名软件源`"]
-    S --> O["`在线升级
-APT · DNF · Pacman`"]
+    S --> O["`已安装系统
+在线升级`"]
     S --> I["`build
 构建系统镜像`"]
 
@@ -62,14 +64,14 @@ APT · DEB`"]
     I --> E["`Fedora
 DNF · RPM`"]
     I --> L["`Arch Linux ARM
-Pacman · pkg.tar.zst`"]
+Pacman`"]
     A --> T["`桌面环境
-GNOME · KDE Plasma`"]
+GNOME · KDE`"]
     D --> T
     E --> T
     L --> T
     T --> V["`镜像发布
-8 个 ARM64 镜像`"]
+ARM64 镜像 × 8`"]
 ```
 
 完整升级测试使用 4 个 GNOME 镜像，每个发行版一个。要构建全部 8 个镜像，在[镜像工作流](https://github.com/gaokun3/build/actions/workflows/build-image.yml)中将 `distro` 和 `desktop` 均选为 `all`。需要发布时再勾选 `publish_release`。
