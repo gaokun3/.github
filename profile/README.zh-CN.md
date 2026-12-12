@@ -30,6 +30,35 @@
 - [Linux 桌面镜像](https://github.com/gaokun3/build/releases)
 - [原生软件包](https://github.com/gaokun3/packages/releases)
 
+## 构建与发布流程
+
+已安装系统和新镜像共用同一个签名软件源。更新软件包时，无需重新构建镜像。
+
+```mermaid
+flowchart TD
+    K["linux · 内核"] --> P["packages · 原生软件包构建"]
+    F["firmware · 固件与 DSP 数据"] --> P
+    U["libcamera · libfprint"] --> P
+    B["传感器 · 音频 · UKI"] --> P
+
+    P --> R["软件包发布 · DEB / RPM / Arch"]
+    R --> S["repo · 签名软件源"]
+    S --> O["在线升级 · APT / DNF / Pacman"]
+    S --> I["build · 系统镜像构建"]
+
+    I --> A["Ubuntu"]
+    I --> D["Debian"]
+    I --> E["Fedora"]
+    I --> L["Arch Linux ARM"]
+    A --> T["GNOME / KDE Plasma"]
+    D --> T
+    E --> T
+    L --> T
+    T --> V["镜像发布 · 8 个 ARM64 镜像"]
+```
+
+完整升级测试使用 4 个 GNOME 镜像，每个发行版一个。要构建全部 8 个镜像，在[镜像工作流](https://github.com/gaokun3/build/actions/workflows/build-image.yml)中将 `distro` 和 `desktop` 均选为 `all`。需要发布时再勾选 `publish_release`。
+
 ## 维护
 
 [维护指南](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.zh-CN.md)介绍了各仓库分工、构建顺序、升级测试和发布检查。[签名软件源](https://github.com/gaokun3/repo/blob/main/README.zh-CN.md)为新镜像和已安装系统提供内核、固件、板级支持、`gaokun3-userspace` 及传感器配置。旧系统启用软件源前，请先确认镜像兼容性。

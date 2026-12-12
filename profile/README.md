@@ -30,6 +30,35 @@ Supporting Ubuntu, Debian, Fedora and Arch Linux ARM with GNOME and KDE Plasma.
 - [Linux desktop images](https://github.com/gaokun3/build/releases)
 - [Native packages](https://github.com/gaokun3/packages/releases)
 
+## Build & Release Workflow
+
+Installed systems and new images use the same signed repository. You can update packages without rebuilding an image.
+
+```mermaid
+flowchart TD
+    K["linux · Kernel"] --> P["packages · Native package builds"]
+    F["firmware · DSP"] --> P
+    U["libcamera · libfprint"] --> P
+    B["Sensors · Audio · UKI"] --> P
+
+    P --> R["Package releases · DEB / RPM / Arch"]
+    R --> S["repo · Signed package repository"]
+    S --> O["Online updates · APT / DNF / Pacman"]
+    S --> I["build · Image builder"]
+
+    I --> A["Ubuntu"]
+    I --> D["Debian"]
+    I --> E["Fedora"]
+    I --> L["Arch Linux ARM"]
+    A --> T["GNOME / KDE Plasma"]
+    D --> T
+    E --> T
+    L --> T
+    T --> V["Image release · 8 ARM64 images"]
+```
+
+The full package upgrade test uses one GNOME image per distribution. To build all eight images, select `all` for both `distro` and `desktop` in the [image workflow](https://github.com/gaokun3/build/actions/workflows/build-image.yml). Enable `publish_release` to publish them.
+
 ## Maintenance
 
 See the [maintenance guide](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.md) for repository ownership, build order, upgrade tests and release checks. The [signed package repository](https://github.com/gaokun3/repo#readme) supplies the kernel, firmware, board support, `gaokun3-userspace` and sensor configuration to new images and installed systems. Check image compatibility before enabling it on an existing installation.
