@@ -1,5 +1,7 @@
 # Gaokun3
 
+**English** · [简体中文](https://github.com/gaokun3/.github/blob/main/profile/README.zh-CN.md)
+
 Native Linux support for the Huawei MateBook E Go 2023 (Gaokun3 / Qualcomm SC8280XP).
 
 Supporting Ubuntu, Debian, Fedora and Arch Linux ARM with GNOME and KDE Plasma.
@@ -9,6 +11,7 @@ Supporting Ubuntu, Debian, Fedora and Arch Linux ARM with GNOME and KDE Plasma.
 | Project | Description |
 |---|---|
 | [linux](https://github.com/gaokun3/linux) | Linux kernel and device support |
+| [firmware](https://github.com/gaokun3/firmware) | Device firmware, provenance and DSP companion data |
 | [packages](https://github.com/gaokun3/packages) | Native kernel, firmware, board support and userspace packages |
 | [repo](https://github.com/gaokun3/repo) | APT, RPM and Pacman package repositories |
 | [build](https://github.com/gaokun3/build) | Linux desktop image builder |
@@ -29,4 +32,4 @@ Supporting Ubuntu, Debian, Fedora and Arch Linux ARM with GNOME and KDE Plasma.
 
 ## Maintenance
 
-See the [maintenance guide (中文)](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.md) for repository ownership, build order, upgrade tests and release checks. The [signed package repository](https://github.com/gaokun3/repo#readme) currently covers platform packages. Check image compatibility before enabling it on an existing installation.
+See the [maintenance guide](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.md) for repository ownership, build order, upgrade tests and release checks. The [signed package repository](https://github.com/gaokun3/repo#readme) currently covers platform packages. Check image compatibility before enabling it on an existing installation.

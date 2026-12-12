@@ -1,59 +1,63 @@
-# Gaokun3 Linux 维护指南
+# Maintaining Gaokun3 Linux
 
-先确定变更归属，再选择构建和发布范围。当前版本以各仓库的配置文件和已发布资产为准。构建、发布软件包、部署软件源、发布镜像是四个独立动作。
+**English** · [简体中文](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.zh-CN.md)
 
-## 代码与产物归属
+Identify the component that owns a change before selecting builds. Check the owning project's configuration and published assets for versions. Building packages, publishing them, deploying the update repository and releasing images are separate operations.
 
-| 改动 | 维护位置 | 下游 |
+## Project ownership
+
+| Change | Source | Downstream |
 | --- | --- | --- |
-| 内核、驱动、DTS、defconfig | [linux](https://github.com/gaokun3/linux) 的已审核提交 | [platform/versions.env](https://github.com/gaokun3/packages/blob/main/platform/versions.env) 的 KERNEL_COMMIT |
-| 其他内核分支 | [kernel](https://github.com/gaokun3/kernel) | 逐项评估并移植到当前内核基线，检查实际打包提交 |
-| 固件与配套数据 | [build 的 firmware-source 分支](https://github.com/gaokun3/build/tree/firmware-source) | 保留来源、授权说明和校验清单，更新固件版本与 FIRMWARE_COMMIT |
-| 板级配置、音频、蓝牙、UKI 钩子 | [packages/platform](https://github.com/gaokun3/packages/tree/main/platform) 的 board 和 uki | 独立的 gaokun3-support 包 |
-| 相机、指纹 | [libcamera-gaokun](https://github.com/gaokun3/libcamera-gaokun)、[libfprint-gaokun](https://github.com/gaokun3/libfprint-gaokun) | [packages](https://github.com/gaokun3/packages) 的用户态配方 |
-| 相机管线、指纹服务配置 | [libcamera-gaokun-config](https://github.com/gaokun3/libcamera-gaokun-config)、[fprintd-gaokun-config](https://github.com/gaokun3/fprintd-gaokun-config) | 与 platform/board 内相应文件核对并同步，由 support 随镜像安装 |
-| 传感器板级数据与规则 | [files/gaokun3-sensors](https://github.com/gaokun3/packages/tree/main/files/gaokun3-sensors) | 独立的 sensors-config Release |
-| APT、RPM、Pacman 签名与索引 | [repo](https://github.com/gaokun3/repo) | 已安装系统的平台包更新 |
-| 桌面包单、首次启动、分区、镜像 | [build 的 main 分支](https://github.com/gaokun3/build) | 新镜像、校验文件和清单 |
+| Kernel, drivers, DTS and defconfig | Reviewed commit in [linux](https://github.com/gaokun3/linux) | `KERNEL_COMMIT` in [platform/versions.env](https://github.com/gaokun3/packages/blob/main/platform/versions.env) |
+| Alternative kernel branches | [kernel](https://github.com/gaokun3/kernel) | Assess changes individually and port relevant work to the packaged baseline |
+| Firmware and DSP data | [firmware](https://github.com/gaokun3/firmware) | Keep notices and checksums, update the firmware version and `FIRMWARE_COMMIT` |
+| Audio, Bluetooth, board settings and UKI hooks | `board` and `uki` under [packages/platform](https://github.com/gaokun3/packages/tree/main/platform) | Independent gaokun3-support package |
+| Camera and fingerprint drivers | [libcamera-gaokun](https://github.com/gaokun3/libcamera-gaokun) and [libfprint-gaokun](https://github.com/gaokun3/libfprint-gaokun) | Userspace recipes in [packages](https://github.com/gaokun3/packages) |
+| Camera selection and fingerprint service settings | [libcamera-gaokun-config](https://github.com/gaokun3/libcamera-gaokun-config) and [fprintd-gaokun-config](https://github.com/gaokun3/fprintd-gaokun-config) | Sync the matching files under platform/board for the support package |
+| Sensor data and rules | [files/gaokun3-sensors](https://github.com/gaokun3/packages/tree/main/files/gaokun3-sensors) | Standalone sensors-config release |
+| APT, RPM and Pacman indexes and signatures | [repo](https://github.com/gaokun3/repo) | Platform updates for installed systems |
+| Desktop lists, first boot, disk layout and images | [build](https://github.com/gaokun3/build) | New images, checksums and manifests |
 
-平台包发布后有两个消费者。[repo/releases.env](https://github.com/gaokun3/repo/blob/main/releases.env) 选择在线提供的版本，[build/build.env](https://github.com/gaokun3/build/blob/main/build.env) 固定镜像首次安装的版本。两个仓库分别更新。用户态包和传感器配置直接从各自的 Release 进入 rootfs。
+[repo/releases.env](https://github.com/gaokun3/repo/blob/main/releases.env) selects online platform versions. [build/build.env](https://github.com/gaokun3/build/blob/main/build.env) selects the initial versions in new images. Update these independently. The root filesystem receives userspace packages and sensor configuration from their own releases.
 
-## 更新内核、固件或 support
+## Kernel, firmware or board support
 
-1. 在来源仓库完成变更。更新 packages 的 platform/versions.env。相同内核版本重新发包要递增 KERNEL_REVISION。固件和 support 分别管理版本和修订号。检查三种包管理器都将新版识别为升级。
-2. 手动运行 [Build Gaokun3 platform packages](https://github.com/gaokun3/packages/actions/workflows/platform-packages.yml)。只构建改动的组件可选 kernel、firmware、support 或 data（固件和 support）。完整升级测试需选 all 并开启 image_smoke。ARM64 内核构建一次，复用同一份 Image、模块、DTB 和可选头文件，生成 DEB、RPM、Arch 包。
-3. 全量测试使用 IMAGE_BUILDER_COMMIT 指向的镜像脚本。换版本时，先在 build 测试分支的 build.env 对齐内核和固件提交、内核 release、固件与 support 版本，再让测试指向该提交。测试由 PLATFORM_PACKAGES_DIR 提供候选包，仍会核对上述字段。正式标签与清单哈希等发布后再写入 build/main。
-4. 检查四个发行版的 GNOME 安装、升级和卸载结果。确认失败时原 UKI 完好，旧内核及其模块仍可启动，默认未安装头文件。测试专用版本不能发布。
-5. 获得发布授权后，把成功运行的 ID、对应的 packages 完整提交 SHA 和本次要发布的组件写入 [platform/release.env](https://github.com/gaokun3/packages/blob/main/platform/release.env)。合入 main 会触发[平台发布](https://github.com/gaokun3/packages/actions/workflows/platform-release.yml)。也可在 main 手动运行，执行前核实该文件。只复用正常产物。即使测试选了 all，也可以只发布 kernel。已有标签不可覆盖。
-6. 从新 Release 核对 manifest.json 的 SHA256 和包清单。分别按下文更新软件源、新镜像。只更新系统已有的平台包时，可独立发布软件源。
+1. Update the source and `packages/platform/versions.env`. For a new build of the same kernel version, increase `KERNEL_REVISION`. Firmware and support have independent versions and revisions. Check that all three package managers recognize the new version as an upgrade.
+2. Run [Build Gaokun3 platform packages](https://github.com/gaokun3/packages/actions/workflows/platform-packages.yml) manually. Select `kernel`, `firmware`, `support` or `data` (firmware and support) for a limited build. For complete validation choose `all` and enable `image_smoke`. One ARM64 kernel build supplies the image, modules, DTB and optional headers for DEB, RPM and Arch packages.
+3. For full tests, pin `IMAGE_BUILDER_COMMIT` to a build checkout with matching kernel release, firmware version and support version. A test branch can carry new versions before release. CI sets the two source commits from `platform/versions.env` in its temporary checkout. `PLATFORM_PACKAGES_DIR` provides candidate artifacts while retaining source and version checks. Update release tags and hashes on build/main after publication.
+4. Check installation, upgrade and removal on all four GNOME images. Each disposable image checks its signed online source and reinstalls the tracking package when versions match. Separate test packages exercise kernel and firmware upgrades, firmware downgrade, failed generation and index cleanup. Check that the previous UKI and modules survive and headers remain optional. Verify actual boot on hardware. Never publish test fixtures.
+5. Once publication is approved, put the successful run ID, its exact packages commit and the selected components in [platform/release.env](https://github.com/gaokun3/packages/blob/main/platform/release.env). Merging this change into main triggers [publication](https://github.com/gaokun3/packages/actions/workflows/platform-release.yml). A manual run on main reads the same file. Promote only normal artifacts. A full validation run can supply a kernel-only release. Never replace existing tags.
+6. Verify the new release's `manifest.json` SHA256 and package list. Select the new version for online updates, new images or both. Updating installed systems does not require rebuilding every image.
 
-详见 [平台包构建与升级](https://github.com/gaokun3/packages/blob/main/platform/README.md)。
+For a firmware update, maintain VERSION and run `sha256sum --strict -c SHA256SUMS` separately in `firmware/` and `companion/`. Inspect symlink targets and provenance. The next build uses `FIRMWARE_REPO` and `FIRMWARE_COMMIT` from packages. For source-only migrations, compare Git tree hashes. Retain historical source references for existing releases.
 
-## 更新用户态或传感器配置
+See the [platform package guide](https://github.com/gaokun3/packages/blob/main/platform/README.md).
 
-- 检查 [packages.env](https://github.com/gaokun3/packages/blob/main/packages.env)、scripts/build-deb.sh、rpm/*.spec 和 arch/*/PKGBUILD 中的源、版本、解压目录与依赖。按发行版提升包修订号。相机要联测 PipeWire 插件，传感器要联测 libssc 与 iio-sensor-proxy，指纹要联测内核接口和 fprintd。
-- [用户态工作流](https://github.com/gaokun3/packages/actions/workflows/build-packages.yml) 对匹配路径的 main 推送只构建四个发行版。手动运行时留空 release_tag 也只构建。确认发布时填写新标签，该次运行重新构建并发布四个 tar 包。用正式资产的四个 SHA256 更新 build.env，重新构建 rootfs。
-- 只改传感器数据时先验证三种包。修改 files/gaokun3-sensors/VERSION 并合入 main 会触发[独立发布](https://github.com/gaokun3/packages/actions/workflows/sensors-config.yml)，在 main 手动运行也会尝试发布。更新 build.env 中的传感器版本与三份校验值，Ubuntu 和 Debian 共用 DEB。
-- 跨内核接口升级时，先验证新内核兼容已发布的用户态，再验证新组合、回滚组合和设备功能。旧客户端仍在使用时保留兼容路径。配置文件单独变化走 support 流程。
+## Userspace and sensors
 
-## 部署软件源
+- Check [packages.env](https://github.com/gaokun3/packages/blob/main/packages.env), `scripts/build-deb.sh`, `rpm/*.spec` and `arch/*/PKGBUILD` for source pins, versions, extraction paths and dependencies. Increment native package revisions. Test camera changes with PipeWire, libssc with iio-sensor-proxy and libfprint with the kernel and fprintd.
+- The [userspace workflow](https://github.com/gaokun3/packages/actions/workflows/build-packages.yml) builds four artifacts on matching main pushes or manual runs with an empty `release_tag`. Supplying a new tag rebuilds and publishes the four archives. Use the published checksums in build.env and rebuild the root filesystem.
+- For a sensor-only update, validate all three package formats first. Merging `files/gaokun3-sensors/VERSION` into main triggers the [sensor release](https://github.com/gaokun3/packages/actions/workflows/sensors-config.yml). Running it manually on main also attempts publication. Update the sensor version and three checksums in build.env. Ubuntu and Debian share the DEB.
+- For kernel interface changes, test the new kernel with released clients first. Then test the new combination, rollback and on-device behavior. Retain compatibility while older clients remain in use. Board configuration changes alone follow the support package process.
 
-1. 在 repo/releases.env 只替换变更组件的标签与 manifest.json SHA256。当前源接收 kernel、firmware、support，包含可选头文件。
-2. [软件源工作流](https://github.com/gaokun3/repo/actions/workflows/publish.yml) 在 main 匹配路径推送或手动关闭 publish 时，用临时密钥验证候选站点。check.sh 另行访问线上站点，检查签名和下载。部署前它看到的是旧站点。
-3. 确认发布后在 main 手动开启 publish。部署完成后关闭 publish 再跑一次，核对线上候选版本与预期，并用一次性镜像验证升级。签名和客户端配置见 [repo README](https://github.com/gaokun3/repo#readme)。
-4. 旧版镜像可能使用直接复制的内核和固件。先确认文件归属、引导布局和迁移路径。升级前挂载 /boot/efi，保留可启动的旧内核、配套模块、UKI 和本机启动参数。Arch 使用完整系统升级。
+## Update repository
 
-## 构建与验收镜像
+1. In repo/releases.env change only the affected tags and manifest SHA256 values. The source currently supplies kernel, firmware and support packages, including optional headers.
+2. The [repository workflow](https://github.com/gaokun3/repo/actions/workflows/publish.yml) checks candidate indexes with a disposable key on matching main pushes or manual runs with `publish` disabled. The separate `check.sh` step tests signatures and downloads on the live site. Before deployment this checks the previous site.
+3. When authorized, deploy manually from main with `publish` enabled. Run again with `publish` disabled after deployment. Compare live versions and test upgrades on a disposable image. See the [repository guide](https://github.com/gaokun3/repo#readme).
+4. Check file ownership, boot layout and migration requirements on legacy images. Mount `/boot/efi` and keep a working previous kernel, matching modules, UKI and local boot arguments. Use full upgrades on Arch.
 
-在 build.env 同步所改组件的来源、版本、标签及哈希。CI 与本地共用 build.sh，依次执行 platform、rootfs、image。平台包来自固定的 Release。发行版基础包仍随上游变化。
+## Images
 
-| [手动构建](https://github.com/gaokun3/build/actions/workflows/build-image.yml) | desktop 选 gnome 或 kde | desktop 选 all |
+Update the relevant sources, versions, tags and checksums in build.env. CI and local builds share the `platform`, `rootfs` and `image` stages of build.sh. Platform releases are pinned. Distribution packages continue to follow their upstream sources.
+
+| [Manual build](https://github.com/gaokun3/build/actions/workflows/build-image.yml) | desktop = gnome or kde | desktop = all |
 | --- | --- | --- |
-| distro 选一个发行版 | 1 张，默认 Ubuntu GNOME | 2 张 |
-| distro 选 all | 4 张 | 8 张 |
+| One distribution | 1 image, Ubuntu GNOME by default | 2 images |
+| distro = all | 4 images | 8 images |
 
-main 上匹配工作流路径的推送会构建八张，单独修改文档不会触发。all 只用于工作流选择。本地 CLI 每次指定一个发行版和一个桌面。
+Matching pushes to main build eight images. Root README edits alone do not trigger a build. The local CLI accepts one distribution and desktop per image.
 
-- 日常验证关闭 publish_release。检查每个组合的压缩镜像、SHA256、manifest 和解压完整性。CI 的包升级测试与八镜像构建覆盖范围不同。
-- 真机验证启动和回退、待机恢复、触控和笔、两个 USB-C 口、音频、Wi-Fi、蓝牙、摄像头、指纹、传感器、视频加速及首次登录。
-- 当前手动发布会重新构建，并由各任务独立上传，可覆盖同名资产。使用新标签，核对实际发布版本。完整八镜像应有八组共 24 个文件。部分任务失败时检查已公开的资产。
+- Keep `publish_release` disabled for routine checks. Verify the compressed image, SHA256, manifest and stream integrity for each combination. The package upgrade tests and the image matrix cover different operations.
+- On hardware test boot and fallback, suspend and resume, touch, pen, both USB-C ports, audio, Wi-Fi, Bluetooth, cameras, fingerprint, sensors, video acceleration and first login.
+- Manual publication rebuilds and uploads each result as it finishes and can replace same-name assets. Use a fresh tag. A complete eight-image release has 24 files. Check for partial uploads if any job fails.
