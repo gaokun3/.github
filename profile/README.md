@@ -26,3 +26,7 @@ Supporting Ubuntu, Debian, Fedora and Arch Linux ARM with GNOME and KDE Plasma.
 
 - [Linux desktop images](https://github.com/gaokun3/build/releases)
 - [Native packages](https://github.com/gaokun3/packages/releases)
+
+## Maintenance
+
+See the [maintenance guide (中文)](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.md) for repository ownership, build order, upgrade tests and release checks. The [signed package repository](https://github.com/gaokun3/repo#readme) currently covers platform packages. Check image compatibility before enabling it on an existing installation.
