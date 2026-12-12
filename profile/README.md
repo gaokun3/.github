@@ -32,4 +32,4 @@ Supporting Ubuntu, Debian, Fedora and Arch Linux ARM with GNOME and KDE Plasma.
 
 ## Maintenance
 
-See the [maintenance guide](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.md) for repository ownership, build order, upgrade tests and release checks. The [signed package repository](https://github.com/gaokun3/repo#readme) currently covers platform packages. Check image compatibility before enabling it on an existing installation.
+See the [maintenance guide](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.md) for repository ownership, build order, upgrade tests and release checks. The [signed package repository](https://github.com/gaokun3/repo#readme) supplies the kernel, firmware, board support, `gaokun3-userspace` and sensor configuration to new images and installed systems. Check image compatibility before enabling it on an existing installation.

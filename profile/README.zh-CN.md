@@ -32,4 +32,4 @@
 
 ## 维护
 
-[维护指南](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.zh-CN.md)介绍了各仓库分工、构建顺序、升级测试和发布检查。[签名软件源](https://github.com/gaokun3/repo/blob/main/README.zh-CN.md)目前提供平台包。旧系统启用软件源前，请先确认镜像兼容性。
+[维护指南](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.zh-CN.md)介绍了各仓库分工、构建顺序、升级测试和发布检查。[签名软件源](https://github.com/gaokun3/repo/blob/main/README.zh-CN.md)为新镜像和已安装系统提供内核、固件、板级支持、`gaokun3-userspace` 及传感器配置。旧系统启用软件源前，请先确认镜像兼容性。
