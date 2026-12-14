@@ -13,6 +13,7 @@
 | 固件与配套数据 | [firmware](https://github.com/gaokun3/firmware/blob/main/README.zh-CN.md) | 保留来源、授权说明和校验清单，更新固件版本与 FIRMWARE_COMMIT |
 | 板级配置、音频、蓝牙、UKI 钩子 | [packages/platform](https://github.com/gaokun3/packages/tree/main/platform) 的 board 和 uki | 独立的 gaokun3-support 包 |
 | 可选 EL2/KVM 引导资产 | [packages/platform/el2](https://github.com/gaokun3/packages/tree/main/platform/el2) 与 [versions.env](https://github.com/gaokun3/packages/blob/main/platform/versions.env) 固定源 | 随 `support-v…` 发布的可选 `gaokun3-el2` 包 |
+| 可选 Visor 图形引导器 | [Visor-BootManager](https://github.com/gaokun3/Visor-BootManager) 与 [versions.env](https://github.com/gaokun3/packages/blob/main/platform/versions.env) 固定源 | 随 `support-v…` 发布的可选 `gaokun3-visor` 包 |
 | 相机、指纹 | [libcamera-gaokun](https://github.com/gaokun3/libcamera-gaokun)、[libfprint-gaokun](https://github.com/gaokun3/libfprint-gaokun) | [packages](https://github.com/gaokun3/packages) 的用户态配方 |
 | 相机管线、指纹服务配置 | [libcamera-gaokun-config](https://github.com/gaokun3/libcamera-gaokun-config)、[fprintd-gaokun-config](https://github.com/gaokun3/fprintd-gaokun-config) | 与 platform/board 内相应文件核对并同步，由 support 随镜像安装 |
 | 传感器板级数据与规则 | [files/gaokun3-sensors](https://github.com/gaokun3/packages/tree/main/files/gaokun3-sensors) | 独立的 sensors-config Release |
@@ -26,7 +27,7 @@
 1. 在来源仓库完成变更。更新 packages 的 platform/versions.env。相同内核版本重新发包要递增 KERNEL_REVISION。固件和 support 分别管理版本和修订号。检查三种包管理器都将新版识别为升级。
 2. 手动运行 [Build Gaokun3 platform packages](https://github.com/gaokun3/packages/actions/workflows/platform-packages.yml)。只构建改动的组件可选 kernel、firmware、support 或 data（固件和 support）。完整升级测试需选 all 并开启 image_smoke。ARM64 内核构建一次，复用同一份 Image、模块、DTB 和可选头文件，生成 DEB、RPM、Arch 包。
 3. 将 `IMAGE_BUILDER_COMMIT` 指向已审核的镜像脚本。CI 只在临时工作区去掉线上内核跟踪包，先装签名源中的用户态组件，再由 `platform/ci-install.py` 校验和安装本次平台候选包。正式构建脚本无需为测试调整。
-4. 检查四个发行版的 GNOME 安装、升级和卸载结果。从线上签名源重装用户态元包、传感器配置和关键库。跟踪包版本一致时会从线上重装。用独立测试包验证内核和固件升级、固件回退、失败保护、索引清理，以及可选包 `gaokun3-el2` 的安装、双 UKI 升级与零残留卸载。检查旧 UKI 和模块仍在，默认未安装头文件与 `gaokun3-el2`。能否实际启动需真机验证。测试专用版本不能发布。
+4. 检查四个发行版的最小化验证镜像安装、升级和卸载结果。从线上签名源重装用户态元包、传感器配置和关键库。跟踪包版本一致时会从线上重装。用独立测试包验证内核和固件升级、固件回退、失败保护、索引清理，以及可选包 `gaokun3-el2` 的安装、双 UKI 升级与零残留卸载，和可选包 `gaokun3-visor` 的安装、EL2 驱动联动与恢复 `systemd-boot`。检查旧 UKI 和模块仍在，默认未安装头文件、`gaokun3-el2` 与 `gaokun3-visor`。能否实际启动需真机验证。测试专用版本不能发布。
 5. 获得发布授权后，把成功运行的 ID、对应的 packages 完整提交 SHA 和本次要发布的组件写入 [platform/release.env](https://github.com/gaokun3/packages/blob/main/platform/release.env)。合入 main 会触发[平台发布](https://github.com/gaokun3/packages/actions/workflows/platform-release.yml)。也可在 main 手动运行，执行前核实该文件。只复用正常产物。即使测试选了 all，也可以只发布 kernel。已有标签不可覆盖。
 6. 从新 Release 核对 manifest.json 的 SHA256 和包清单。按下文更新签名源。仅为已有系统提供升级时无需重建镜像。
 

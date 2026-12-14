@@ -24,6 +24,7 @@
 | [libcamera-gaokun-config](https://github.com/gaokun3/libcamera-gaokun-config) | 相机管线选择 |
 | [libfprint-gaokun](https://github.com/gaokun3/libfprint-gaokun) | 汇顶指纹传感器支持 |
 | [fprintd-gaokun-config](https://github.com/gaokun3/fprintd-gaokun-config) | 指纹服务配置 |
+| [Visor-BootManager](https://github.com/gaokun3/Visor-BootManager) | 可选图形 UEFI 引导器（`gaokun3-visor`，默认仍为 `systemd-boot`） |
 
 ## 下载
 
@@ -74,8 +75,8 @@ GNOME · KDE`"]
 ARM64 镜像 × 8`"]
 ```
 
-完整升级测试使用 4 个 GNOME 镜像，每个发行版一个。要构建全部 8 个镜像，在[镜像工作流](https://github.com/gaokun3/build/actions/workflows/build-image.yml)中将 `distro` 和 `desktop` 均选为 `all`。需要发布时再勾选 `publish_release`。
+完整升级测试使用 4 个最小化镜像，每个发行版一个。要构建全部 8 个桌面镜像，在[镜像工作流](https://github.com/gaokun3/build/actions/workflows/build-image.yml)中将 `distro` 和 `desktop` 均选为 `all`。需要发布时再勾选 `publish_release`。
 
 ## 维护
 
-[维护指南](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.zh-CN.md)介绍了各仓库分工、构建顺序、升级测试和发布检查。[签名软件源](https://github.com/gaokun3/repo/blob/main/README.zh-CN.md)为新镜像和已安装系统提供内核、固件、板级支持、可选 EL2/KVM 引导（`gaokun3-el2`）、`gaokun3-userspace` 及传感器配置。旧系统启用软件源前，请先确认镜像兼容性。
+[维护指南](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.zh-CN.md)介绍了各仓库分工、构建顺序、升级测试和发布检查。[签名软件源](https://github.com/gaokun3/repo/blob/main/README.zh-CN.md)为新镜像和已安装系统提供内核、固件、板级支持、可选 EL2/KVM 引导（`gaokun3-el2`）、可选 Visor 图形引导器（`gaokun3-visor`）、`gaokun3-userspace` 及传感器配置。旧系统启用软件源前，请先确认镜像兼容性。
