@@ -31,6 +31,10 @@ Supporting Ubuntu, Debian, Fedora and Arch Linux ARM with GNOME and KDE Plasma.
 - [Linux desktop images](https://github.com/gaokun3/build/releases)
 - [Native packages](https://github.com/gaokun3/packages/releases)
 
+## Related projects
+
+- [gaokun3-dev](https://github.com/gaokun3-dev) — Native Android support for the Huawei MateBook E Go 2023 (Gaokun3).
+
 ## Build & Release Workflow
 
 Installed systems and new images use the same signed repository. You can update packages without rebuilding an image.

@@ -31,6 +31,10 @@
 - [Linux 桌面镜像](https://github.com/gaokun3/build/releases)
 - [原生软件包](https://github.com/gaokun3/packages/releases)
 
+## 相关项目
+
+- [gaokun3-dev](https://github.com/gaokun3-dev) — 华为 MateBook E Go 2023（高锟 3）原生 Android 支持项目。
+
 ## 构建与发布流程
 
 已安装系统和新镜像共用同一个签名软件源。更新软件包时，无需重新构建镜像。
