@@ -33,7 +33,7 @@
 
 ## 相关项目
 
-- [gaokun3-dev](https://github.com/gaokun3-dev) — 华为 MateBook E Go 2023（高锟 3）原生 Android 支持项目。
+- [gaokun3-dev](https://github.com/gaokun3-dev) — 华为 MateBook E Go 2023（Gaokun3）原生 Android 支持项目。
 
 ## 构建与发布流程
 
