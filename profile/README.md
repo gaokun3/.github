@@ -85,3 +85,10 @@ The full package upgrade test uses one minimal image per distribution. To build 
 ## Maintenance
 
 See the [maintenance guide](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.md) for repository ownership, build order, upgrade tests and release checks. The [signed package repository](https://github.com/gaokun3/repo#readme) supplies the kernel, firmware, board support, optional EL2/KVM boot (`gaokun3-el2`), optional Visor boot manager (`gaokun3-visor`), optional Plymouth splash theme (`gaokun3-plymouth-theme`), `gaokun3-userspace` and sensor configuration to new images and installed systems. Check image compatibility before enabling it on an existing installation.
+
+## Contributing
+
+Contributions are welcome across the organization—including kernel and driver work, packaging and distro maintenance, image builds, experimental macOS (UniXNU) support, hardware testing, and documentation. See the [contributing guide](https://github.com/gaokun3/.github/blob/main/CONTRIBUTING.md) for general guidelines.
+
+- **One-off changes & bug reports**: Open an issue or pull request directly in the relevant repository.
+- **Join as a maintainer**: If you would like to join the `gaokun3` organization and help maintain projects long-term, simply [open an issue here](https://github.com/gaokun3/.github/issues/new?title=Join%20Gaokun3) introducing yourself and the areas you are interested in.

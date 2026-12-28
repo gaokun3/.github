@@ -85,3 +85,10 @@ ARM64 镜像 × 8`"]
 ## 维护
 
 [维护指南](https://github.com/gaokun3/.github/blob/main/MAINTENANCE.zh-CN.md)介绍了各仓库分工、构建顺序、升级测试和发布检查。[签名软件源](https://github.com/gaokun3/repo/blob/main/README.zh-CN.md)为新镜像和已安装系统提供内核、固件、板级支持、可选 EL2/KVM 引导（`gaokun3-el2`）、可选 Visor 图形引导器（`gaokun3-visor`）、可选 Plymouth 开关机动画（`gaokun3-plymouth-theme`）、`gaokun3-userspace` 及传感器配置。旧系统启用软件源前，请先确认镜像兼容性。
+
+## 参与贡献
+
+欢迎参与 Gaokun3 组织的开发与维护，包括内核与硬件驱动、软件包与多发行版维护、镜像与 CI、实验性 macOS（UniXNU）适配、实机测试以及文档完善。贡献规范可参考[贡献指南](https://github.com/gaokun3/.github/blob/main/CONTRIBUTING.zh-CN.md)。
+
+- **提交改动或反馈问题**：直接在对应仓库提交 PR 或 Issue 即可。
+- **加入组织共同维护**：如果你想加入 `gaokun3` 组织参与长期维护，只需要在[这里提一个 Issue](https://github.com/gaokun3/.github/issues/new?title=%E7%94%B3%E8%AF%B7%E5%8A%A0%E5%85%A5%20Gaokun3%20%E7%BB%84%E7%BB%87)，简单说明来意和感兴趣的方向即可。
